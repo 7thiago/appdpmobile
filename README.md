@@ -6,7 +6,7 @@ App de **delivery de comida** feito em React Native com Expo, para a disciplina 
 
 | Nome | RA |
 |------|----|
-| _SEU NOME AQUI_ | _SEU RA AQUI_ |
+| Thiago Lopes Martins | 23016365-2 |
 
 ## Tema
 

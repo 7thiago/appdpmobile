@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   },
   imageBox: {
     height: 110,
-    backgroundColor: '#FFEDD5',
+    backgroundColor: colors.highlight,
     alignItems: 'center',
     justifyContent: 'center',
   },

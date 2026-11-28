@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, ScrollView, Alert, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomButton from '../components/CustomButton';
 import { useCart } from '../context/CartContext';
+import { usePosts } from '../context/PostsContext';
+import { sendOrder } from '../services/orders';
 import { colors, formatPrice } from '../theme';
 
 export default function DetailScreen({ route, navigation }) {
@@ -13,10 +15,23 @@ export default function DetailScreen({ route, navigation }) {
   // Quantas unidades deste produto já estão no carrinho
   const inCart = items.find((i) => i.product.id === product.id)?.quantity ?? 0;
 
-  const handleBuy = () => {
-    Alert.alert('Pedido realizado!', `Você comprou: ${product.name}.`, [
-      { text: 'OK', onPress: () => navigation.goBack() },
-    ]);
+  const { addOrder } = usePosts();
+  const [buying, setBuying] = useState(false);
+
+  // Compra direta de 1 unidade
+  const handleBuy = async () => {
+    setBuying(true);
+    try {
+      const order = await sendOrder([{ product, quantity: 1 }], product.price);
+      addOrder(order); // aparece na aba API
+      Alert.alert('Item comprado!', `Você comprou: ${product.name}.\n${order.title}`, [
+        { text: 'OK', onPress: () => navigation.goBack() },
+      ]);
+    } catch (e) {
+      Alert.alert('Erro', 'Não foi possível concluir a compra. Verifique sua internet.');
+    } finally {
+      setBuying(false);
+    }
   };
 
   return (
@@ -56,7 +71,12 @@ export default function DetailScreen({ route, navigation }) {
             onPress={() => addItem(product)}
             style={styles.button}
           />
-          <CustomButton title="Comprar" onPress={handleBuy} style={styles.button} />
+          <CustomButton
+            title="Comprar"
+            onPress={handleBuy}
+            loading={buying}
+            style={styles.button}
+          />
         </View>
       </View>
     </View>
@@ -68,7 +88,7 @@ const styles = StyleSheet.create({
   scroll: { flexGrow: 1 },
   imageBox: {
     height: 240,
-    backgroundColor: '#FFEDD5',
+    backgroundColor: colors.highlight,
     alignItems: 'center',
     justifyContent: 'center',
   },

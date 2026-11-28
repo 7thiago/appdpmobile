@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import CustomButton from '../components/CustomButton';
 import { colors } from '../theme';
 
@@ -9,6 +10,9 @@ export default function OnboardingScreen({ navigation }) {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 16 }]}>
+      {/* Esta tela tem fundo claro, então os ícones da barra ficam escuros */}
+      <StatusBar style="dark" />
+
       {/* Conteúdo centralizado verticalmente (column + justifyContent: center) */}
       <View style={styles.content}>
         <View style={styles.logo}>

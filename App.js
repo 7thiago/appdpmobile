@@ -54,7 +54,7 @@ function MainTabs() {
       <Tab.Screen
         name="Api"
         component={ApiListScreen}
-        options={{ title: 'Pedidos da API', tabBarLabel: 'API', tabBarIcon: tabIcon('🌐') }}
+        options={{ title: 'Pedidos e clientes', tabBarLabel: 'API', tabBarIcon: tabIcon('🌐') }}
       />
       <Tab.Screen
         name="Cadastro"
@@ -71,7 +71,8 @@ export default function App() {
       <PostsProvider>
         <CartProvider>
           <NavigationContainer>
-            <StatusBar style="auto" />
+            {/* Ícones claros na barra do aparelho, sobre o cabeçalho escuro */}
+            <StatusBar style="light" />
             <Stack.Navigator>
               <Stack.Screen
                 name="Onboarding"

@@ -1,24 +1,31 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 
-// Estado compartilhado entre as telas:
-// - posts: lista que vem da API (GET)
-// - createdPosts: itens cadastrados no app (POST), mostrados na Home e na tela da API
-// Ficam separados para o GET não apagar o que foi cadastrado.
+// Estado compartilhado entre as telas. As três listas aparecem na tela da API:
+// - clients: clientes que vêm da API (GET /users)
+// - createdPosts: itens cadastrados no app (POST), mostrados também na Home
+// - orders: compras feitas no app (POST)
+// Ficam separadas para o GET não apagar o que foi cadastrado ou comprado.
 const PostsContext = createContext(null);
 
 export function PostsProvider({ children }) {
-  const [posts, setPosts] = useState([]);
+  const [clients, setClients] = useState([]);
   const [createdPosts, setCreatedPosts] = useState([]);
+  const [orders, setOrders] = useState([]);
 
   const addPost = useCallback((post) => setCreatedPosts((prev) => [post, ...prev]), []);
+  const addOrder = useCallback((order) => setOrders((prev) => [order, ...prev]), []);
 
-  const removePost = useCallback((id) => {
-    setPosts((prev) => prev.filter((p) => p.id !== id));
-    setCreatedPosts((prev) => prev.filter((p) => p.id !== id));
+  const removeRecord = useCallback((id) => {
+    const keep = (item) => item.id !== id;
+    setClients((prev) => prev.filter(keep));
+    setCreatedPosts((prev) => prev.filter(keep));
+    setOrders((prev) => prev.filter(keep));
   }, []);
 
   return (
-    <PostsContext.Provider value={{ posts, setPosts, createdPosts, addPost, removePost }}>
+    <PostsContext.Provider
+      value={{ clients, setClients, createdPosts, addPost, orders, addOrder, removeRecord }}
+    >
       {children}
     </PostsContext.Provider>
   );

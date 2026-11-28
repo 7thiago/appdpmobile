@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
-import axios from 'axios';
 import CartItem from '../components/CartItem';
 import CustomButton from '../components/CustomButton';
 import { useCart } from '../context/CartContext';
+import { usePosts } from '../context/PostsContext';
+import { sendOrder } from '../services/orders';
 import { colors, formatPrice } from '../theme';
 
-const API_URL = 'https://jsonplaceholder.typicode.com/posts';
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function CartScreen({ navigation }) {
   const { items, addItem, decreaseItem, removeItem, removePurchased, totalQuantity, totalPrice } =
     useCart();
+  const { addOrder } = usePosts();
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState(null);
   const [order, setOrder] = useState(null); // resumo da compra concluída
@@ -27,26 +28,14 @@ export default function CartScreen({ navigation }) {
   );
 
   const handleCheckout = async () => {
-    const purchase = { items, total: totalPrice };
     setProcessing(true);
     setError(null);
     try {
       // Envia o pedido para a API de teste. O wait deixa o processamento visível.
-      await Promise.all([
-        axios.post(
-          API_URL,
-          {
-            title: 'Pedido Sabor Express',
-            items: purchase.items.map((i) => ({ id: i.product.id, quantity: i.quantity })),
-            total: purchase.total,
-            userId: 1,
-          },
-          { timeout: 10000 }
-        ),
-        wait(2000),
-      ]);
-      setOrder({ ...purchase, number: String(Date.now()).slice(-6) });
-      removePurchased(purchase.items);
+      const [newOrder] = await Promise.all([sendOrder(items, totalPrice), wait(2000)]);
+      addOrder(newOrder); // aparece na aba API
+      setOrder(newOrder);
+      removePurchased(newOrder.items);
     } catch (e) {
       setError('Não foi possível concluir a compra. Verifique sua internet e tente novamente.');
     } finally {

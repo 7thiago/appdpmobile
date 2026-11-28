@@ -13,22 +13,38 @@ import CustomButton from '../components/CustomButton';
 import { usePosts } from '../context/PostsContext';
 import { colors, formatPrice } from '../theme';
 
-const API_URL = 'https://jsonplaceholder.typicode.com/posts';
+const API_URL = 'https://jsonplaceholder.typicode.com/users';
+
+// Converte um usuário da API para o formato usado na lista
+const toClient = (user) => ({
+  id: `client-${user.id}`,
+  apiId: user.id,
+  type: 'client',
+  title: user.name,
+  body: `${user.email.toLowerCase()}\n${user.address.city}`,
+});
+
+// Texto da etiqueta de cada tipo de registro
+const labels = {
+  order: 'Pedido',
+  product: 'Item cadastrado',
+  client: 'Cliente',
+};
 
 export default function ApiListScreen() {
-  const { posts, setPosts, createdPosts, removePost } = usePosts();
+  const { clients, setClients, createdPosts, orders, removeRecord } = usePosts();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [text, setText] = useState(''); // o que o usuário digita
   const [query, setQuery] = useState(''); // busca aplicada ao clicar em "Buscar"
   const [warning, setWarning] = useState(''); // aviso de campo vazio
 
-  const loadPosts = useCallback(async () => {
+  const loadClients = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await axios.get(API_URL, { params: { _limit: 20 }, timeout: 10000 });
-      setPosts(response.data);
+      const response = await axios.get(API_URL, { timeout: 10000 });
+      setClients(response.data.map(toClient));
     } catch (e) {
       setError(
         e.response
@@ -38,12 +54,12 @@ export default function ApiListScreen() {
     } finally {
       setLoading(false);
     }
-  }, [setPosts]);
+  }, [setClients]);
 
   // Busca os dados da API assim que a tela abre
   useEffect(() => {
-    loadPosts();
-  }, [loadPosts]);
+    loadClients();
+  }, [loadClients]);
 
   const handleSearch = () => {
     // Campo vazio: não faz a busca, só avisa o usuário
@@ -62,28 +78,34 @@ export default function ApiListScreen() {
     if (!value.trim()) setQuery('');
   };
 
-  // Itens cadastrados aparecem no topo, antes dos que vieram da API
-  const allPosts = [...createdPosts, ...posts];
+  // Ordem da lista: pedidos, itens cadastrados e depois os clientes da API
+  const allRecords = [
+    ...orders,
+    ...createdPosts.map((post) => ({ ...post, type: 'product' })),
+    ...clients,
+  ];
 
   const filtered = query
-    ? allPosts.filter((p) => p.title.toLowerCase().includes(query.toLowerCase()))
-    : allPosts;
+    ? allRecords.filter((r) =>
+        `${r.title} ${r.body}`.toLowerCase().includes(query.toLowerCase())
+      )
+    : allRecords;
 
   const handleDelete = (item) => {
-    Alert.alert('Excluir item', `Deseja excluir "${item.title}"?`, [
+    Alert.alert('Excluir', `Deseja excluir "${item.title}"?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Excluir',
         style: 'destructive',
         onPress: async () => {
           try {
-            // Itens criados localmente (id string) não existem na API
-            if (typeof item.id === 'number') {
-              await axios.delete(`${API_URL}/${item.id}`);
+            // Só os clientes vieram da API; pedidos e cadastros existem apenas no app
+            if (item.type === 'client') {
+              await axios.delete(`${API_URL}/${item.apiId}`);
             }
-            removePost(item.id);
+            removeRecord(item.id);
           } catch (e) {
-            Alert.alert('Erro', 'Não foi possível excluir o item.');
+            Alert.alert('Erro', 'Não foi possível excluir.');
           }
         },
       },
@@ -103,28 +125,34 @@ export default function ApiListScreen() {
       return (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
-          <CustomButton title="Tentar novamente" onPress={loadPosts} style={styles.retry} />
+          <CustomButton title="Tentar novamente" onPress={loadClients} style={styles.retry} />
         </View>
       );
     }
     return (
       <FlatList
         data={filtered}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={<Text style={styles.empty}>Nenhum item encontrado</Text>}
         renderItem={({ item }) => (
           <View style={styles.item}>
             <View style={styles.itemText}>
+              <Text style={[styles.badge, item.type === 'order' && styles.badgeOrder]}>
+                {labels[item.type]}
+              </Text>
               <Text style={styles.itemTitle}>{item.title}</Text>
-              <Text style={styles.itemBody} numberOfLines={2}>
+              <Text style={styles.itemBody} numberOfLines={3}>
                 {item.body}
               </Text>
-              {item.category ? (
+              {item.type === 'order' && (
+                <Text style={styles.itemMeta}>Total: {formatPrice(item.total)}</Text>
+              )}
+              {item.type === 'product' && (
                 <Text style={styles.itemMeta}>
                   {item.category} • {formatPrice(item.price)}
                 </Text>
-              ) : null}
+              )}
             </View>
             <Text style={styles.delete} onPress={() => handleDelete(item)}>
               🗑️
@@ -141,7 +169,7 @@ export default function ApiListScreen() {
       <View style={styles.searchRow}>
         <TextInput
           style={styles.input}
-          placeholder="Buscar por título..."
+          placeholder="Buscar..."
           value={text}
           onChangeText={handleChangeText}
           onSubmitEditing={handleSearch}
@@ -188,6 +216,19 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   itemText: { flex: 1 },
+  badge: {
+    alignSelf: 'flex-start',
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.primaryDark,
+    backgroundColor: colors.highlight,
+    borderRadius: 6,
+    overflow: 'hidden',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginBottom: 6,
+  },
+  badgeOrder: { color: '#fff', backgroundColor: colors.promo },
   itemTitle: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 4 },
   itemBody: { fontSize: 13, color: colors.muted },
   itemMeta: { fontSize: 13, color: colors.primary, fontWeight: '700', marginTop: 4 },

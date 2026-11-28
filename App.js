@@ -33,7 +33,7 @@ function MainTabs() {
         tabBarLabelStyle: styles.tabLabel,
         // Altura extra para o nome não ser cortado, respeitando a área segura do aparelho
         tabBarStyle: { height: TAB_BAR_HEIGHT + insets.bottom },
-        headerStyle: { backgroundColor: colors.primary },
+        headerStyle: styles.header,
         headerTintColor: '#fff',
       }}
     >
@@ -85,7 +85,7 @@ export default function App() {
                 component={DetailScreen}
                 options={{
                   title: 'Detalhes',
-                  headerStyle: { backgroundColor: colors.primary },
+                  headerStyle: styles.header,
                   headerTintColor: '#fff',
                 }}
               />
@@ -98,6 +98,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  header: { backgroundColor: colors.primary },
   tabIcon: { fontSize: 17, lineHeight: 22 },
   tabLabel: { fontSize: 11, lineHeight: 14 },
 });

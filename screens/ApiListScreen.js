@@ -188,6 +188,7 @@ const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row', alignItems: 'center', padding: 16 },
   input: {
     flex: 1,
+    minWidth: 0, // deixa o campo encolher em telas pequenas, sem empurrar o botão
     height: 50,
     backgroundColor: colors.card,
     borderWidth: 1,

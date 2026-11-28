@@ -18,9 +18,10 @@ Pré-requisitos: [Node.js](https://nodejs.org) (versão LTS) e o app **Expo Go**
 
 ```bash
 npm install
-npx expo install --fix   # alinha as versões das bibliotecas com o SDK do Expo
 npx expo start
 ```
+
+No Windows, se o PowerShell bloquear o comando (execução de scripts desabilitada), use `npm.cmd` e `npx.cmd`.
 
 Depois, escaneie o QR code com o Expo Go (Android) ou com a câmera (iOS). Celular e computador precisam estar na mesma rede Wi-Fi. Para emulador Android, pressione `a` no terminal.
 
@@ -29,17 +30,19 @@ Depois, escaneie o QR code com o Expo Go (Android) ou com a câmera (iOS). Celul
 - **Onboarding:** logo, título "Bem-vindo", subtítulo e botão "Começar" fixo no rodapé.
 - **Home:** lista horizontal de categorias macro (Comidas, Bebidas, Sobremesas) e micro categorias filtradas com `filter()`; grid de 2 colunas com `FlatList numColumns={2}`; badge de "Promoção" com preço em destaque.
 - **Detalhe:** imagem, nome, descrição, preço e botão "Comprar" sempre visível, que abre um `Alert`.
-- **Lista da API:** `axios.get` dentro de `useEffect` (jsonplaceholder), `FlatList` com `keyExtractor`, `ActivityIndicator` durante o carregamento, mensagem de erro amigável com botão "Tentar novamente", busca por título e mensagem "Nenhum item encontrado".
-- **Cadastro:** formulário com validação, `axios.post`, atualização da lista após cadastrar, limpeza do formulário e mensagem de sucesso/erro.
+- **Carrinho:** botão "Adicionar" no detalhe, contador no ícone da aba, aumentar/diminuir quantidade, remover item, total, e finalização da compra com `ActivityIndicator`, `axios.post` e resumo do pedido.
+- **Lista da API:** `axios.get` dentro de `useEffect` (jsonplaceholder), `FlatList` com `keyExtractor`, `ActivityIndicator` durante o carregamento, mensagem de erro amigável com botão "Tentar novamente", busca por título (não busca com o campo vazio) e mensagem "Nenhum item encontrado".
+- **Cadastro:** formulário com validação, `axios.post`, atualização da lista após cadastrar (o item também aparece na Home, na categoria escolhida), limpeza do formulário e mensagem de sucesso/erro.
 - **Extra:** exclusão de item com confirmação via `Alert` e `axios.delete`.
 
 ## Estrutura do projeto
 
 ```
 App.js                 # navegação (Stack + Bottom Tabs)
-components/            # CustomButton, CategoryItem, ProductCard
-screens/               # Onboarding, Home, Detail, ApiList, Register
+components/            # CustomButton, CategoryItem, ProductCard, CartItem
+screens/               # Onboarding, Home, Detail, Cart, ApiList, Register
 context/PostsContext.js# estado compartilhado da lista da API
+context/CartContext.js # estado compartilhado do carrinho
 data/products.js       # dados fixos do cardápio
 theme.js               # cores e formatação de preço
 ```
@@ -50,12 +53,16 @@ React Native, Expo, React Navigation, Axios, `useState`, `useEffect`, `StyleShee
 
 ## Prints das telas
 
-_Adicione aqui os prints (pasta `screenshots/`):_
+Prints feitos na versão web, em tamanho de celular.
 
 | Onboarding | Home | Detalhe |
 |---|---|---|
-| ![](screenshots/onboarding.png) | ![](screenshots/home.png) | ![](screenshots/detalhe.png) |
+| ![Onboarding](screenshots/onboarding.png) | ![Home](screenshots/home.png) | ![Detalhe](screenshots/detalhe.png) |
+
+| Carrinho | Compra realizada |
+|---|---|
+| ![Carrinho](screenshots/carrinho.png) | ![Compra realizada](screenshots/compra.png) |
 
 | Lista da API | Cadastro |
 |---|---|
-| ![](screenshots/api.png) | ![](screenshots/cadastro.png) |
+| ![Lista da API](screenshots/api.png) | ![Cadastro](screenshots/cadastro.png) |

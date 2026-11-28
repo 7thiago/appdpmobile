@@ -1,15 +1,20 @@
 import React from 'react';
-import { View, Text, ScrollView, Alert, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Alert, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomButton from '../components/CustomButton';
+import { useCart } from '../context/CartContext';
 import { colors, formatPrice } from '../theme';
 
 export default function DetailScreen({ route, navigation }) {
   const { product } = route.params;
   const insets = useSafeAreaInsets();
+  const { items, addItem } = useCart();
+
+  // Quantas unidades deste produto já estão no carrinho
+  const inCart = items.find((i) => i.product.id === product.id)?.quantity ?? 0;
 
   const handleBuy = () => {
-    Alert.alert('Pedido realizado!', `${product.name} foi adicionado ao seu pedido.`, [
+    Alert.alert('Pedido realizado!', `Você comprou: ${product.name}.`, [
       { text: 'OK', onPress: () => navigation.goBack() },
     ]);
   };
@@ -35,9 +40,24 @@ export default function DetailScreen({ route, navigation }) {
         </View>
       </ScrollView>
 
-      {/* Botão sempre visível, fora do ScrollView */}
+      {/* Botões sempre visíveis, fora do ScrollView */}
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <CustomButton title="Comprar" onPress={handleBuy} />
+        {inCart > 0 && (
+          <Pressable onPress={() => navigation.popTo('Main', { screen: 'Carrinho' })}>
+            <Text style={styles.cartInfo}>
+              {inCart} no carrinho • <Text style={styles.cartLink}>Ver carrinho</Text>
+            </Text>
+          </Pressable>
+        )}
+        <View style={styles.buttonRow}>
+          <CustomButton
+            title="Adicionar"
+            variant="outline"
+            onPress={() => addItem(product)}
+            style={styles.button}
+          />
+          <CustomButton title="Comprar" onPress={handleBuy} style={styles.button} />
+        </View>
       </View>
     </View>
   );
@@ -66,4 +86,9 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
+  cartInfo: { textAlign: 'center', color: colors.muted, marginBottom: 10 },
+  cartLink: { color: colors.primary, fontWeight: '700' },
+  // Linha (row): os dois botões dividem a largura
+  buttonRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  button: { flex: 1 },
 });

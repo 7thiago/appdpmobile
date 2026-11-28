@@ -16,11 +16,12 @@ import { colors, formatPrice } from '../theme';
 const API_URL = 'https://jsonplaceholder.typicode.com/posts';
 
 export default function ApiListScreen() {
-  const { posts, setPosts, removePost } = usePosts();
+  const { posts, setPosts, createdPosts, removePost } = usePosts();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [text, setText] = useState(''); // o que o usuário digita
   const [query, setQuery] = useState(''); // busca aplicada ao clicar em "Buscar"
+  const [warning, setWarning] = useState(''); // aviso de campo vazio
 
   const loadPosts = useCallback(async () => {
     setLoading(true);
@@ -45,13 +46,28 @@ export default function ApiListScreen() {
   }, [loadPosts]);
 
   const handleSearch = () => {
-    // Campo vazio: não filtra, apenas mostra a lista completa
+    // Campo vazio: não faz a busca, só avisa o usuário
+    if (!text.trim()) {
+      setWarning('Digite algo para buscar.');
+      return;
+    }
+    setWarning('');
     setQuery(text.trim());
   };
 
+  const handleChangeText = (value) => {
+    setText(value);
+    setWarning('');
+    // Ao apagar o campo, a lista completa volta a aparecer
+    if (!value.trim()) setQuery('');
+  };
+
+  // Itens cadastrados aparecem no topo, antes dos que vieram da API
+  const allPosts = [...createdPosts, ...posts];
+
   const filtered = query
-    ? posts.filter((p) => p.title.toLowerCase().includes(query.toLowerCase()))
-    : posts;
+    ? allPosts.filter((p) => p.title.toLowerCase().includes(query.toLowerCase()))
+    : allPosts;
 
   const handleDelete = (item) => {
     Alert.alert('Excluir item', `Deseja excluir "${item.title}"?`, [
@@ -127,12 +143,13 @@ export default function ApiListScreen() {
           style={styles.input}
           placeholder="Buscar por título..."
           value={text}
-          onChangeText={setText}
+          onChangeText={handleChangeText}
           onSubmitEditing={handleSearch}
           returnKeyType="search"
         />
         <CustomButton title="Buscar" onPress={handleSearch} style={styles.searchButton} />
       </View>
+      {warning ? <Text style={styles.warning}>{warning}</Text> : null}
       {renderContent()}
     </View>
   );
@@ -153,6 +170,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   searchButton: { minHeight: 50 },
+  warning: { color: colors.danger, paddingHorizontal: 16, marginTop: -8, marginBottom: 8 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   hint: { marginTop: 12, color: colors.muted },
   errorText: { color: colors.danger, textAlign: 'center', fontSize: 16, marginBottom: 16 },

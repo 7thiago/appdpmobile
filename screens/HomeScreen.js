@@ -3,15 +3,34 @@ import { View, Text, FlatList, StyleSheet, useWindowDimensions } from 'react-nat
 import CategoryItem from '../components/CategoryItem';
 import ProductCard from '../components/ProductCard';
 import { macroCategories, microCategories, products } from '../data/products';
+import { usePosts } from '../context/PostsContext';
 import { colors } from '../theme';
 
 const PADDING = 16;
 const GAP = 12;
 
+// Converte um item cadastrado (formato da API) para o formato de produto do cardápio
+const toProduct = (post) => {
+  const micro = microCategories.find((m) => m.name === post.category);
+  const similar = products.find((p) => p.microId === micro?.id);
+  return {
+    id: post.id,
+    name: post.title,
+    description: post.body,
+    price: post.price,
+    microId: micro?.id,
+    emoji: similar?.emoji ?? '🍽️', // usa a "imagem" de um produto da mesma categoria
+  };
+};
+
 export default function HomeScreen({ navigation }) {
   const [macroId, setMacroId] = useState(macroCategories[0].id);
   const [microId, setMicroId] = useState(null); // null = "Todos"
   const { width } = useWindowDimensions();
+  const { createdPosts } = usePosts();
+
+  // Cardápio = itens cadastrados no app + produtos fixos
+  const menu = [...createdPosts.map(toProduct), ...products];
 
   // Largura do card calculada pela tela -> layout se ajusta a qualquer tamanho
   const cardWidth = (width - PADDING * 2 - GAP) / 2;
@@ -21,7 +40,7 @@ export default function HomeScreen({ navigation }) {
   const microIds = micros.map((m) => m.id);
 
   // filter(): produtos da macro (e da micro, se escolhida)
-  const visibleProducts = products.filter((p) =>
+  const visibleProducts = menu.filter((p) =>
     microId ? p.microId === microId : microIds.includes(p.microId)
   );
 
